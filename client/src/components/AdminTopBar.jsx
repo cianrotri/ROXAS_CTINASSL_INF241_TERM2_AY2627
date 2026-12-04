@@ -8,6 +8,9 @@ export default function AdminTopBar({ active }) {
         <NavLink to="/admin/inventory" className={({ isActive }) => (isActive || active === 'inventory' ? 'active' : '')}>
           INVENTORY
         </NavLink>
+        <NavLink to="/admin/products" className={({ isActive }) => (isActive || active === 'products' ? 'active' : '')}>
+          PRODUCTS
+        </NavLink>
         <NavLink to="/admin/orders" className={({ isActive }) => (isActive || active === 'orders' ? 'active' : '')}>
           DELIVERY
         </NavLink>

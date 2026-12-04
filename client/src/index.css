@@ -682,6 +682,8 @@ select {
   position: relative;
   min-height: 140px;
   font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .details-box p {
@@ -692,17 +694,43 @@ select {
   font-weight: 800;
 }
 
+.details-summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.details-view-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
 .details-edit {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
+.details-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 800;
+}
+
 .details-edit input {
   width: 100%;
+  box-sizing: border-box;
   border: 1px solid #ccc;
   border-radius: 8px;
   padding: 0.4rem;
+}
+
+.details-actions {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .btn-edit {
@@ -716,14 +744,23 @@ select {
   cursor: pointer;
 }
 
-.btn-edit.corner {
-  float: right;
-  margin-top: -2.5rem;
+.btn-edit.secondary {
+  background: #777;
+}
+
+.btn-edit:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .form-note {
-  color: var(--moss-dark);
+  color: var(--moss-dark, #526b2d);
   font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.form-note.error {
+  color: #b42318;
 }
 
 /* Admin */
@@ -905,7 +942,17 @@ select {
   height: 100px;
   border-radius: 12px;
   background: #fff;
-  background-size: 400% 200%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.inventory-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .inventory-meta h3 {
@@ -926,6 +973,130 @@ select {
   display: flex;
   gap: 0.35rem;
   margin-top: 0.5rem;
+}
+
+.product-admin-form {
+  background: var(--peach);
+  border-radius: 16px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.product-admin-form h2,
+.product-admin-section h2 {
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+
+.product-admin-form > p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.product-admin-form form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.product-admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.product-admin-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #e8d4b8;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.product-admin-form label:nth-of-type(3),
+.product-image-guidance,
+.product-image-filename {
+  grid-column: 1 / -1;
+}
+
+.product-admin-form input[type='file'] {
+  padding: 0.35rem;
+  cursor: pointer;
+}
+
+.product-image-guidance,
+.product-image-filename {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.product-admin-form button {
+  justify-self: start;
+  min-height: 38px;
+}
+
+.product-admin-form button:disabled,
+.product-admin-table button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.product-admin-section {
+  margin-top: 1.5rem;
+}
+
+.product-admin-section .mini-table-wrap {
+  overflow-x: auto;
+}
+
+.product-admin-table {
+  min-width: 520px;
+}
+
+.product-admin-thumb {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.product-history-table {
+  min-width: 620px;
+}
+
+.product-history-email {
+  display: block;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.product-history-action {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.product-history-action.added {
+  color: #4a6b2a;
+}
+
+.product-history-action.removed {
+  color: #a33;
+}
+
+.product-notice {
+  color: #4a6b2a;
+  font-size: 0.88rem;
 }
 
 .btn-tan {
@@ -1092,7 +1263,7 @@ select {
   color: #a33;
 }
 
-.row-actions .danger.sm {
+.danger.sm {
   font-size: 0.68rem;
   padding: 0.3rem 0.5rem;
   border-radius: 8px;
@@ -1100,6 +1271,11 @@ select {
   background: #fff;
   color: #c62828;
   cursor: pointer;
+}
+
+.danger.sm:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .order-chip-list {
@@ -1259,6 +1435,16 @@ select {
   .admin-split-panels,
   .inventory-grid-mockup {
     grid-template-columns: 1fr;
+  }
+
+  .product-admin-form form {
+    grid-template-columns: 1fr;
+  }
+
+  .product-admin-form label:nth-of-type(3),
+  .product-image-guidance,
+  .product-image-filename {
+    grid-column: auto;
   }
 
   .shop-header-brand {

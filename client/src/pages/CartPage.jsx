@@ -16,8 +16,10 @@ export default function CartPage() {
   const [payment, setPayment] = useState('gcash');
   const [profile, setProfile] = useState({ ...user });
   const [editing, setEditing] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageIsError, setMessageIsError] = useState(false);
 
   const loadCart = async () => {
     const { data } = await api.get('/cart');
@@ -36,20 +38,29 @@ export default function CartPage() {
     new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
   const saveProfile = async () => {
-    const ok = window.confirm(
-      'Update your personal information in our database? This will affect future orders.'
-    );
-    if (!ok) return;
-    await api.put('/auth/me', {
-      fullName: profile.fullName,
-      age: profile.age,
-      birthday: profile.birthday?.slice?.(0, 10) || profile.birthday,
-      address: profile.address,
-      phone: profile.phone,
-    });
-    await refreshUser();
-    setEditing(false);
-    setMessage('Profile updated.');
+    setSavingProfile(true);
+    setMessage('');
+    setMessageIsError(false);
+    try {
+      const { data } = await api.put('/auth/me', {
+        fullName: profile.fullName,
+        address: profile.address,
+        phone: profile.phone,
+      });
+      setProfile({ ...data.user });
+      await refreshUser();
+      setEditing(false);
+      setMessage('Profile updated.');
+    } catch (err) {
+      setMessage(
+        err.response?.data?.message ||
+          err.response?.data?.errors?.[0]?.msg ||
+          'Could not save your details. Please try again.'
+      );
+      setMessageIsError(true);
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const checkout = async () => {
@@ -128,19 +139,28 @@ export default function CartPage() {
           <p className="aside-label">YOUR DETAILS:</p>
           <div className="details-box">
             {editing ? (
-              <div className="details-edit">
+              <form
+                className="details-edit"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveProfile();
+                }}
+              >
                 <label>
                   NAME:
                   <input
                     value={profile.fullName || ''}
                     onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
+                    required
                   />
                 </label>
                 <label>
                   PHONE NUMBER:
                   <input
+                    type="tel"
                     value={profile.phone || ''}
                     onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                    required
                   />
                 </label>
                 <label>
@@ -148,39 +168,61 @@ export default function CartPage() {
                   <input
                     value={profile.address || ''}
                     onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                    required
                   />
                 </label>
-                <button type="button" className="btn-edit" onClick={saveProfile}>
-                  SAVE
-                </button>
-              </div>
+                <div className="details-actions">
+                  <button type="submit" className="btn-edit" disabled={savingProfile}>
+                    {savingProfile ? 'SAVING...' : 'SAVE'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-edit secondary"
+                    onClick={() => {
+                      setProfile({ ...user });
+                      setEditing(false);
+                      setMessage('');
+                      setMessageIsError(false);
+                    }}
+                    disabled={savingProfile}
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              </form>
             ) : (
-              <>
+              <div className="details-summary">
                 <p>
-                  <span>NAME:</span> {profile.fullName}
+                  <span>NAME:</span> {profile.fullName || ''}
                 </p>
                 <p>
-                  <span>PHONE NUMBER:</span> {profile.phone}
+                  <span>PHONE NUMBER:</span> {profile.phone || ''}
                 </p>
                 <p>
-                  <span>ADDRESS:</span> {profile.address}
+                  <span>ADDRESS:</span> {profile.address || ''}
                 </p>
-              </>
+                <div className="details-view-actions">
+                  <button
+                    type="button"
+                    className="btn-edit"
+                    onClick={() => {
+                      setProfile({ ...user });
+                      setMessage('');
+                      setMessageIsError(false);
+                      setEditing(true);
+                    }}
+                  >
+                    EDIT DETAILS
+                  </button>
+                </div>
+              </div>
             )}
           </div>
-          {!editing && (
-            <button
-              type="button"
-              className="btn-edit corner"
-              onClick={() => {
-                const ok = window.confirm('Edit your saved profile details?');
-                if (ok) setEditing(true);
-              }}
-            >
-              EDIT
-            </button>
+          {message && (
+            <p className={`form-note ${messageIsError ? 'error' : ''}`} role="status">
+              {message}
+            </p>
           )}
-          {message && <p className="form-note">{message}</p>}
         </aside>
       </div>
     </div>

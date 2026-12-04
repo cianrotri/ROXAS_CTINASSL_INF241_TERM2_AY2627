@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const connectDB = require('./config/db');
 
 const authRoutes = require('./routes/auth');
@@ -20,6 +21,7 @@ app.use(
   })
 );
 app.use(express.json());
+app.use('/api/uploads', express.static(path.join(__dirname, 'uploads'), { index: false, dotfiles: 'deny' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 

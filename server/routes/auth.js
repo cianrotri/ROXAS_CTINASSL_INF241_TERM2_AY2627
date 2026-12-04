@@ -86,15 +86,28 @@ router.get('/me', auth(), async (req, res) => {
 router.put(
   '/me',
   auth(),
-  [body('fullName').optional().notEmpty(), body('age').optional().isInt({ min: 1 })],
+  [
+    body('fullName').optional().trim().notEmpty().withMessage('Name is required'),
+    body('age').optional().isInt({ min: 1 }).withMessage('Age must be a positive number'),
+    body('birthday').optional().isISO8601().withMessage('Birthday must be a valid date'),
+    body('address').optional().trim().notEmpty().withMessage('Address is required'),
+    body('phone').optional().trim().notEmpty().withMessage('Phone number is required'),
+  ],
   async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
     const { fullName, age, birthday, address, phone } = req.body;
     const user = await User.findById(req.user._id);
-    if (fullName) user.fullName = fullName;
-    if (age) user.age = age;
-    if (birthday) user.birthday = birthday;
-    if (address) user.address = address;
-    if (phone) user.phone = phone;
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    if (fullName !== undefined) user.fullName = fullName;
+    if (age !== undefined) user.age = age;
+    if (birthday !== undefined) user.birthday = birthday;
+    if (address !== undefined) user.address = address;
+    if (phone !== undefined) user.phone = phone;
     await user.save();
     res.json({ user: userResponse(user) });
   }

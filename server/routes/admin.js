@@ -1,14 +1,127 @@
 const express = require('express');
+const multer = require('multer');
 const Product = require('../models/Product');
 const InventoryHistory = require('../models/InventoryHistory');
+const ProductHistory = require('../models/ProductHistory');
+const User = require('../models/User');
 const Order = require('../models/Order');
 const Delivery = require('../models/Delivery');
+const {
+  InvalidProductImageError,
+  removeProductImage,
+  saveProductImage,
+} = require('../utils/productImages');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
 const adminOnly = auth('admin');
 
 const RIDERS = ['Momo Rider', 'Hachiware Express', 'Usagi Dash', 'Chiikawa Courier'];
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+const productImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 1,
+    fields: 2,
+    parts: 3,
+    fieldNameSize: 100,
+    fieldSize: 2048,
+  },
+  fileFilter(req, file, callback) {
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      return callback(new Error('Upload a JPEG, PNG, or WebP image.'));
+    }
+    callback(null, true);
+  },
+});
+
+function parseProductImage(req, res, next) {
+  productImageUpload.single('image')(req, res, (error) => {
+    if (!error) return next();
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ message: 'Image must be 5 MB or smaller.' });
+    }
+    return res.status(400).json({ message: error.message || 'Invalid image upload.' });
+  });
+}
+
+router.get('/products', adminOnly, async (req, res) => {
+  const products = await Product.find().sort({ name: 1 });
+  res.json(products);
+});
+
+router.get('/products/history', adminOnly, async (req, res) => {
+  const history = await ProductHistory.find()
+    .sort({ createdAt: -1 })
+    .populate('changedBy', 'fullName email');
+  res.json(history);
+});
+
+router.post('/products', adminOnly, parseProductImage, async (req, res) => {
+  const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+  const rawPrice = req.body.price;
+  const price =
+    typeof rawPrice === 'number'
+      ? rawPrice
+      : typeof rawPrice === 'string' && rawPrice.trim()
+        ? Number(rawPrice)
+        : NaN;
+  if (!name || name.length > 120 || !Number.isFinite(price) || price < 0 || !req.file) {
+    return res.status(400).json({ message: 'Name, a valid price, and an image are required.' });
+  }
+
+  let imageUrl;
+  let product;
+  try {
+    imageUrl = await saveProductImage(req.file);
+    product = await Product.create({ name, price, imageUrl, stock: 0 });
+    await ProductHistory.create({
+      productId: product._id,
+      productName: product.name,
+      action: 'added',
+      price: product.price,
+      imageUrl: product.imageUrl,
+      changedBy: req.user._id,
+      changedByName: req.user.fullName,
+      changedByEmail: req.user.email,
+    });
+    res.status(201).json(product);
+  } catch (error) {
+    if (product) await Product.deleteOne({ _id: product._id });
+    if (imageUrl) await removeProductImage(imageUrl);
+    if (error instanceof InvalidProductImageError) {
+      return res.status(400).json({ message: error.message });
+    }
+    throw error;
+  }
+});
+
+router.delete('/products/:id', adminOnly, async (req, res) => {
+  const product = await Product.findById(req.params.id);
+  if (!product) {
+    return res.status(404).json({ message: 'Product not found' });
+  }
+
+  await ProductHistory.create({
+    productId: product._id,
+    productName: product.name,
+    action: 'removed',
+    price: product.price,
+    imageUrl: product.imageUrl,
+    changedBy: req.user._id,
+    changedByName: req.user.fullName,
+    changedByEmail: req.user.email,
+  });
+  await User.updateMany(
+    { 'cart.product': product._id },
+    { $pull: { cart: { product: product._id } } }
+  );
+  await product.deleteOne();
+  await removeProductImage(product.imageUrl);
+  res.json({ message: 'Product removed' });
+});
 
 router.get('/inventory', adminOnly, async (req, res) => {
   const products = await Product.find().sort({ name: 1 });
@@ -125,6 +238,16 @@ router.patch('/orders/:id/cancel', adminOnly, async (req, res) => {
   order.cancelledAt = new Date();
   await order.save();
   res.json(order);
+});
+
+router.delete('/orders/:id', adminOnly, async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    return res.status(404).json({ message: 'Order not found' });
+  }
+  await Delivery.deleteMany({ order: order._id });
+  await order.deleteOne();
+  res.json({ message: 'Order deleted' });
 });
 
 router.get('/deliveries', adminOnly, async (req, res) => {

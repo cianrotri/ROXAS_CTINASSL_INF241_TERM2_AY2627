@@ -80,8 +80,9 @@ Open http://localhost:5173
 | Shipping | `/shipping/deliveries` — delivery table, **COMPLETE** only (not admin) |
 | Shop | Product grid, Grab-style +/- stepper, green cart badge |
 | Cart | Receipt, payment method, edit profile (confirm dialog), checkout |
-| Admin inventory | 8 products, restock modal, stock history |
-| Admin orders | Search, status filter, date, ship (DELIVER) / cancel — **no complete** |
+| Admin inventory | Restock modal and stock history |
+| Admin products | Upload/remove catalog products and view who added or removed them; images are converted to WebP |
+| Admin orders | Search, status filter, date, ship (DELIVER), cancel, and delete |
 | Admin delivery | Read-only delivery table (progress) |
 
 ## Postman
@@ -94,9 +95,12 @@ Import **`postman/Chiikawa-Shop.postman_collection.json`** into Postman. See **[
 - `GET/PUT /api/auth/me`
 - `GET /api/products` · `GET/POST/PATCH /api/cart`
 - `POST /api/orders/checkout`
-- `GET/POST /api/admin/inventory/*` · `GET /api/admin/orders` · `GET /api/admin/deliveries`
+- `GET/POST /api/admin/products` · `GET /api/admin/products/history` · `DELETE /api/admin/products/:id`
+- `GET/POST /api/admin/inventory/*` · `GET /api/admin/orders` · `DELETE /api/admin/orders/:id` · `GET /api/admin/deliveries`
 - `GET /api/shipping/deliveries` · `PATCH /api/shipping/orders/:id/complete`
 
 ## UI reference
 
 Place design assets from your PDF in `client/public/` and wire `product.imageUrl` in the seed if you want exact visuals from the draft.
+
+Admin product image uploads accept JPEG, PNG, and WebP files up to 5 MB and 4096 × 4096 pixels. Images are converted to WebP and stored in `server/uploads/`; removing a product removes its uploaded image.

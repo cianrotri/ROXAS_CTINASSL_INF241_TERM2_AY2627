@@ -8,6 +8,7 @@ import ShopPage from './pages/ShopPage';
 import CartPage from './pages/CartPage';
 import AdminLayout from './pages/admin/AdminLayout';
 import InventoryPage from './pages/admin/InventoryPage';
+import ProductsPage from './pages/admin/ProductsPage';
 import OrdersDeliveryPage from './pages/admin/OrdersDeliveryPage';
 import ShippingLayout from './pages/shipping/ShippingLayout';
 import ShippingDeliveriesPage from './pages/shipping/ShippingDeliveriesPage';
@@ -60,6 +61,7 @@ export default function App() {
           >
             <Route index element={<Navigate to="inventory" replace />} />
             <Route path="inventory" element={<InventoryPage />} />
+            <Route path="products" element={<ProductsPage />} />
             <Route path="orders" element={<OrdersDeliveryPage />} />
             <Route path="delivery" element={<Navigate to="/admin/orders" replace />} />
           </Route>

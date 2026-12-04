@@ -36,6 +36,8 @@ export default function OrdersDeliveryPage() {
   const [delDate, setDelDate] = useState('');
   const [ordersPage, setOrdersPage] = useState(1);
   const [deliveryPage, setDeliveryPage] = useState(1);
+  const [orderActionError, setOrderActionError] = useState('');
+  const [deletingOrderId, setDeletingOrderId] = useState('');
 
   const loadOrders = useCallback(async () => {
     const { data } = await api.get('/admin/orders', {
@@ -141,6 +143,20 @@ export default function OrdersDeliveryPage() {
     await loadDeliveries();
   };
 
+  const deleteOrder = async (order) => {
+    if (!window.confirm(`Delete order ${order.orderNumber}? This also removes its delivery record.`)) return;
+    setOrderActionError('');
+    setDeletingOrderId(order._id);
+    try {
+      await api.delete(`/admin/orders/${order._id}`);
+      await Promise.all([loadOrders(), loadDeliveries()]);
+    } catch (err) {
+      setOrderActionError(err.response?.data?.message || 'Could not delete order.');
+    } finally {
+      setDeletingOrderId('');
+    }
+  };
+
   return (
     <div className="admin-page admin-orders-delivery">
       <AdminTopBar active="orders" />
@@ -173,6 +189,7 @@ export default function OrdersDeliveryPage() {
               aria-label="Filter by date"
             />
           </div>
+          {orderActionError && <p className="form-error" role="alert">{orderActionError}</p>}
 
           <div className="mini-table-wrap">
             <table className="data-table compact">
@@ -184,7 +201,7 @@ export default function OrdersDeliveryPage() {
                   <th>Status</th>
                   <th>Ordered</th>
                   <th>Shipped / Done / Cancelled</th>
-                  <th />
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -231,6 +248,14 @@ export default function OrdersDeliveryPage() {
                             Cancel
                           </button>
                         )}
+                        <button
+                          type="button"
+                          className="danger sm"
+                          onClick={() => deleteOrder(o)}
+                          disabled={deletingOrderId === o._id}
+                        >
+                          {deletingOrderId === o._id ? 'Deleting…' : 'Delete'}
+                        </button>
                       </div>
                     </td>
                   </tr>
