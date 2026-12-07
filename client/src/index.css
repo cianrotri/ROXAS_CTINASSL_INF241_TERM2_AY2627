@@ -249,6 +249,16 @@ select {
   font-size: 0.9rem;
 }
 
+.google-login-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .link-btn {
   background: none;
   border: none;
@@ -261,6 +271,32 @@ select {
 .form-error {
   color: #b00020;
   font-size: 0.88rem;
+}
+
+.form-success {
+  color: #47712d;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.verification-instructions {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.resend-code-btn {
+  display: block;
+  margin: 1.25rem auto 0;
+}
+
+.verification-register-link {
+  display: block;
+  width: fit-content;
+  margin: 1.25rem auto 0;
+  color: #fff;
+  text-decoration: none;
 }
 
 .register-form {

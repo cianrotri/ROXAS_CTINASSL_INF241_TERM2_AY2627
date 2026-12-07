@@ -56,6 +56,13 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const loginWithGoogle = async (credential) => {
+    const { data } = await api.post('/auth/google', { credential });
+    localStorage.setItem('token', data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     setUser(null);
@@ -69,6 +76,7 @@ export function AuthProvider({ children }) {
       cartCount,
       setCartCount,
       login,
+      loginWithGoogle,
       logout,
       refreshUser,
       refreshCartCount,

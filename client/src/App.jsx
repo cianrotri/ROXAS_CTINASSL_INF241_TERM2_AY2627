@@ -4,6 +4,7 @@ import { GuestRoute } from './components/GuestRoute';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import EmailVerificationPage from './pages/EmailVerificationPage';
 import ShopPage from './pages/ShopPage';
 import CartPage from './pages/CartPage';
 import AdminLayout from './pages/admin/AdminLayout';
@@ -32,6 +33,14 @@ export default function App() {
             element={
               <GuestRoute>
                 <RegisterPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/verify-email"
+            element={
+              <GuestRoute>
+                <EmailVerificationPage />
               </GuestRoute>
             }
           />

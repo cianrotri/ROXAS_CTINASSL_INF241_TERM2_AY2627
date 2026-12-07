@@ -26,7 +26,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await api.post('/auth/register', { ...form, age: Number(form.age) });
-      navigate('/login', { state: { registered: true } });
+      navigate('/verify-email', { state: { email: form.email.trim() } });
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
     } finally {

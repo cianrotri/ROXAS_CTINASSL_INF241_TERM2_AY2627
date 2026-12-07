@@ -11,6 +11,15 @@ const cartItemSchema = new mongoose.Schema(
 const userSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+
+    emailVerified: { type: Boolean, default: false },
+    emailOtpHash: { type: String, default: null },
+    emailOtpExpiresAt: { type: Date, default: null },
+    emailOtpAttempts: { type: Number, default: 0 },
+    emailOtpLastSentAt: { type: Date, default: null },
+    emailOtpSendWindowStartedAt: { type: Date, default: null },
+    emailOtpSendCount: { type: Number, default: 0 },
+
     password: { type: String, required: true },
     fullName: { type: String, required: true, trim: true },
     age: { type: Number, required: true, min: 1 },

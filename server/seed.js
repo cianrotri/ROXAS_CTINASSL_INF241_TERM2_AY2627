@@ -26,10 +26,10 @@ async function upsertUser({ email, password, ...profile }) {
   let user = await User.findOne({ email: email.toLowerCase() });
   if (user) {
     user.password = hash;
-    Object.assign(user, profile);
+    Object.assign(user, profile, { emailVerified: true });
     await user.save();
   } else {
-    user = await User.create({ email, password: hash, ...profile });
+    user = await User.create({ email, password: hash, emailVerified: true, ...profile });
   }
   return user;
 }

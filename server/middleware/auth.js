@@ -14,6 +14,12 @@ function auth(requiredRole) {
       if (!user) {
         return res.status(401).json({ message: 'User not found' });
       }
+      if (!user.emailVerified) {
+        return res.status(403).json({
+          message: 'Please verify your email before accessing this account',
+          code: 'EMAIL_NOT_VERIFIED',
+        });
+      }
       if (requiredRole) {
         const allowed = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
         if (!allowed.includes(user.role)) {
